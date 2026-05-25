@@ -1,7 +1,9 @@
 #include "backward2d.cuh"
 #include "helpers.cuh"
 #include <cooperative_groups.h>
+#ifndef USE_ROCM
 #include <cooperative_groups/reduce.h>
+#endif
 namespace cg = cooperative_groups;
 
 

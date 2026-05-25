@@ -120,3 +120,6 @@ venv.bak/
 *build
 compile_commands.json
 *.dump
+
+# HIP generated code
+gsplat/hip/

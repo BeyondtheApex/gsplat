@@ -6,7 +6,9 @@
 #include "helpers.cuh"
 #include "sh.cuh"
 #include <cooperative_groups.h>
+#ifndef USE_ROCM
 #include <cooperative_groups/reduce.h>
+#endif
 #include <cstdio>
 #include <cuda.h>
 #include <cuda_runtime.h>

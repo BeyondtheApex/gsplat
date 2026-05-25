@@ -1,7 +1,30 @@
 #include "backward.cuh"
 #include "helpers.cuh"
 #include <cooperative_groups.h>
+#ifndef USE_ROCM
 #include <cooperative_groups/reduce.h>
+#else
+namespace cooperative_groups {
+    template <typename T>
+    struct plus {
+        __device__ T operator()(const T& a, const T& b) const { return a + b; }
+    };
+
+    template <typename T>
+    struct greater {
+        __device__ T operator()(const T& a, const T& b) const { return a > b ? a : b; }
+    };
+
+    template <typename T, unsigned int Size, typename Operator>
+    __device__ T reduce(const thread_block_tile<Size>& g, T val, Operator op) {
+        #pragma unroll
+        for (int offset = Size / 2; offset > 0; offset /= 2) {
+            val = op(val, g.shfl_down(val, offset));
+        }
+        return g.shfl(val, 0);
+    }
+}
+#endif
 namespace cg = cooperative_groups;
 
 __global__ void nd_rasterize_backward_kernel(

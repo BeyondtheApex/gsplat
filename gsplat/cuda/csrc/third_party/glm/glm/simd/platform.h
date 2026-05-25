@@ -123,7 +123,7 @@
 #	endif
 
 // CUDA
-#elif defined(__CUDACC__)
+#elif defined(__CUDACC__) && !defined(__HIP__)
 #	if !defined(CUDA_VERSION) && !defined(GLM_FORCE_CUDA)
 #		include <cuda.h>  // make sure version is defined since nvcc does not define it itself!
 #	endif

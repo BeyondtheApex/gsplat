@@ -73,7 +73,7 @@ def get_extensions():
 
     nvcc_flags = os.getenv("NVCC_FLAGS", "")
     nvcc_flags = [] if nvcc_flags == "" else nvcc_flags.split(" ")
-    nvcc_flags += ["-O3", "--use_fast_math"]
+    nvcc_flags += ["-O3"]
     if LINE_INFO:
         nvcc_flags += ["-lineinfo"]
     if torch.version.hip:
@@ -81,11 +81,22 @@ def get_extensions():
         # Define here to support older PyTorch versions as well:
         define_macros += [("USE_ROCM", None)]
         undef_macros += ["__HIP_NO_HALF_CONVERSIONS__"]
+        nvcc_flags += ["-ffast-math"]
     else:
-        nvcc_flags += ["--expt-relaxed-constexpr"]
+        nvcc_flags += ["--use_fast_math", "--expt-relaxed-constexpr"]
     extra_compile_args["nvcc"] = nvcc_flags
     if sys.platform == "win32":
         extra_compile_args["nvcc"] += ["-DWIN32_LEAN_AND_MEAN"]
+
+    if torch.version.hip:
+        import shutil
+        hip_glm_dir = osp.join("gsplat", "hip", "csrc", "third_party")
+        os.makedirs(hip_glm_dir, exist_ok=True)
+        hip_glm = osp.join(hip_glm_dir, "glm")
+        cuda_glm = osp.join(extensions_dir, "third_party", "glm")
+        if osp.exists(hip_glm):
+            shutil.rmtree(hip_glm)
+        shutil.copytree(cuda_glm, hip_glm)
 
     extension = CUDAExtension(
         f"gsplat.csrc",

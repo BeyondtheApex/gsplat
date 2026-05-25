@@ -2,7 +2,9 @@
 #include "helpers.cuh"
 #include <algorithm>
 #include <cooperative_groups.h>
+#ifndef USE_ROCM
 #include <cooperative_groups/reduce.h>
+#endif
 #include <iostream>
 
 namespace cg = cooperative_groups;
